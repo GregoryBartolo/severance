@@ -31,3 +31,5 @@ Simply open `index.html` in a web browser. No build process or dependencies requ
 ## License
 
 MIT
+
+![image](https://github.com/user-attachments/assets/6a64465b-cfed-4fce-9b41-1c72f0b382eb)
