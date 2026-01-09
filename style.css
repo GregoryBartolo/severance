@@ -1,0 +1,606 @@
+/* ================================
+   SEVERANCE MDR INTERFACE
+   Macrodata Refinement Terminal
+   ================================ */
+
+:root {
+    /* Primary colors */
+    --bg-black: #0a0a0f;
+    --bg-dark-brown: #1a0f08;
+    --warm-dark: #2a1810;
+    --warm-brown: #3a2418;
+
+    /* Interface colors */
+    --lumon-orange: #ffe2bd;
+    --lumon-bright: #ffb366;
+    --soft-orange: #f4a460;
+    --text-glow: #e89b4f;
+
+    /* Progress colors */
+    --progress-fill: #c97a3a;
+    --progress-bright: #e89b4f;
+
+    /* CRT effects */
+    --scanline-dark: rgba(0, 0, 0, 0.3);
+    --glow-color: rgba(255, 180, 102, 0.4);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    overflow: hidden;
+    font-family: 'Courier New', 'Lucida Console', monospace;
+}
+
+/* ================================
+   CRT CONTAINER
+   ================================ */
+
+#crt-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000;
+}
+
+#crt-screen {
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Subtle vignette effect */
+#crt-screen::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(
+        ellipse at center,
+        transparent 60%,
+        rgba(0, 0, 0, 0.5) 100%
+    );
+    pointer-events: none;
+    z-index: 90;
+}
+
+/* ================================
+   SCANLINES & CRT EFFECTS
+   ================================ */
+
+.scanlines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        var(--scanline-dark) 2px,
+        var(--scanline-dark) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+}
+
+/* Moving scanline */
+.scanlines::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 150px;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(100, 180, 220, 0.06) 50%,
+        transparent 100%
+    );
+    animation: scanline-move 6s linear infinite;
+}
+
+@keyframes scanline-move {
+    0% { transform: translateY(-150px); }
+    100% { transform: translateY(100vh); }
+}
+
+.crt-flicker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 101;
+    animation: flicker 8s infinite;
+    opacity: 0;
+    background: rgba(255, 255, 255, 0.015);
+}
+
+@keyframes flicker {
+    0%, 95%, 100% { opacity: 0; }
+    96%, 98% { opacity: 0.5; }
+}
+
+/* ================================
+   HEADER
+   ================================ */
+
+#header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 30px;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+/* Main header bar - takes most width */
+.header-bar {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    height: 40px;
+    border: 3px solid var(--lumon-orange);
+    background: rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(100, 180, 220, 0.3);
+}
+
+/* Cold Harbor - bold text */
+.file-name {
+    color: var(--lumon-orange);
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px var(--glow-color);
+    padding: 0 20px;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+/* Striped progress fill - positioned in center */
+.header-bar .progress-fill {
+    position: absolute;
+    left: 230px;
+    right: 230px;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--lumon-orange) 0px,
+        var(--lumon-orange) 4px,
+        transparent 4px,
+        transparent 10px
+    );
+    z-index: 1;
+}
+
+/* % Complete - outline text */
+.progress-text {
+    font-size: 18px;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    margin-left: auto;
+    padding: 0 20px;
+    z-index: 2;
+    /* Outline text effect */
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--lumon-orange);
+    text-stroke: 1.5px var(--lumon-orange);
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+/* Logo - separate badge on the right */
+.logo {
+    flex-shrink: 0;
+}
+
+.lumon-badge {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lumon-globe {
+    width: 110px;
+    height: 64px;
+    color: var(--lumon-orange);
+    filter: drop-shadow(0 0 15px var(--glow-color));
+}
+
+.lumon-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--lumon-orange);
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-shadow: 0 0 15px var(--glow-color);
+    white-space: nowrap;
+}
+
+/* ================================
+   DATA FIELD (NUMBER GRID)
+   ================================ */
+
+#data-field {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    z-index: 5;
+    background: #000;
+}
+
+#number-grid {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    padding: 20px;
+}
+
+.number {
+    position: absolute;
+    color: var(--lumon-orange);
+    font-size: 18px;
+    cursor: default;
+    user-select: none;
+    transition:
+        transform 0.08s ease-out,
+        filter 0.08s ease-out;
+    text-shadow:
+        0 0 8px var(--lumon-orange),
+        0 0 15px var(--glow-color),
+        0 0 25px rgba(100, 180, 220, 0.3);
+    transform-origin: center center;
+}
+
+.number.selected {
+    color: #fff;
+    font-size: 28px;
+    transform: scale(2);
+    text-shadow:
+        0 0 20px #fff,
+        0 0 40px var(--lumon-bright),
+        0 0 60px var(--lumon-orange);
+    animation: pulse-glow 1s ease-in-out infinite;
+    z-index: 30;
+}
+
+.number.highlighted {
+    color: #FF6B35;
+    font-size: 32px;
+    transform: scale(2.5);
+    text-shadow:
+        0 0 10px #FF6B35,
+        0 0 20px #FF6B35,
+        0 0 30px #FF6B35;
+    animation: pulse-highlight 1s ease-in-out infinite;
+    cursor: pointer;
+    z-index: 35;
+}
+
+.number.flying {
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    z-index: 1000;
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        text-shadow: 0 0 20px #fff, 0 0 40px var(--lumon-bright);
+    }
+    50% {
+        text-shadow: 0 0 30px #fff, 0 0 60px var(--lumon-bright), 0 0 80px var(--lumon-orange);
+    }
+}
+
+@keyframes pulse-highlight {
+    0%, 100% {
+        filter: brightness(1.0);
+        transform: scale(2.5);
+    }
+    50% {
+        filter: brightness(1.5);
+        transform: scale(2.7);
+    }
+}
+
+/* ================================
+   SEPARATOR DOUBLE LINE
+   ================================ */
+
+.separator {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 30px;
+    flex-shrink: 0;
+    background: #000;
+}
+
+.separator-line {
+    height: 2px;
+    background: var(--lumon-orange);
+    box-shadow: 0 0 10px var(--lumon-orange), 0 0 25px var(--glow-color);
+}
+
+/* ================================
+   BOTTOM PANEL
+   ================================ */
+
+#bottom-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 40px 25px;
+    z-index: 10;
+    flex-shrink: 0;
+    background: #000;
+}
+
+#bins-container {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 15px;
+}
+
+.bin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.bin:hover .bin-box {
+    border-color: var(--lumon-bright);
+    box-shadow: 0 0 30px var(--glow-color), 0 0 50px rgba(100, 180, 220, 0.3);
+    background: rgba(0, 40, 80, 0.5);
+}
+
+.bin.available .bin-box {
+    border-color: var(--lumon-bright);
+    animation: bin-pulse 1.5s ease-in-out infinite;
+}
+
+.bin.receiving .bin-box {
+    border-color: #fff;
+    box-shadow: 0 0 50px rgba(255, 255, 255, 0.5);
+}
+
+@keyframes bin-pulse {
+    0%, 100% { box-shadow: 0 0 15px var(--glow-color); }
+    50% { box-shadow: 0 0 35px var(--glow-color); }
+}
+
+.bin-box {
+    width: 140px;
+    height: 75px;
+    border: 2px solid var(--lumon-orange);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(100, 180, 220, 0.3);
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 500px;
+}
+
+/* Bin lid */
+.bin-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: linear-gradient(to bottom,
+        var(--lumon-orange) 0%,
+        rgba(189, 255, 255, 0.5) 50%,
+        transparent 100%);
+    border: 2px solid var(--lumon-orange);
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    transform-origin: top center;
+    transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 10;
+}
+
+/* Lid opens when bin receives */
+.bin.receiving .bin-box::before {
+    transform: rotateX(-120deg) translateY(-2px);
+}
+
+.bin-label {
+    color: var(--lumon-orange);
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-shadow: 0 0 15px var(--glow-color), 0 0 30px rgba(100, 180, 220, 0.4);
+}
+
+/* Horizontal progress bar below bin with percent inside */
+.bin-progress {
+    width: 140px;
+    height: 28px;
+    border: 2px solid var(--lumon-orange);
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(100, 180, 220, 0.3);
+}
+
+.bin-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(
+        90deg,
+        var(--progress-fill) 0%,
+        var(--lumon-orange) 100%
+    );
+    transition: width 0.4s ease-out;
+    box-shadow: 0 0 15px var(--glow-color);
+}
+
+.bin-percent {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    transform: translateY(-50%);
+    color: var(--lumon-orange);
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow:
+        0 0 10px #000,
+        0 0 10px #000,
+        2px 2px 4px #000,
+        -1px -1px 2px #000;
+    -webkit-text-stroke: 0.5px rgba(0, 0, 0, 0.8);
+    z-index: 2;
+}
+
+#coordinates {
+    display: flex;
+    gap: 10px;
+    color: var(--lumon-orange);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px var(--glow-color);
+}
+
+.coord-separator {
+    color: var(--lumon-orange);
+}
+
+/* ================================
+   COMPLETION OVERLAY
+   ================================ */
+
+.completion-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 20, 40, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 80;
+    animation: fade-in 0.5s ease-out;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.completion-message {
+    text-align: center;
+    color: var(--lumon-orange);
+}
+
+.completion-message h2 {
+    font-size: 36px;
+    letter-spacing: 8px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px var(--glow-color);
+}
+
+.completion-message p {
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px var(--glow-color);
+}
+
+.completion-message .lumon-message {
+    font-size: 14px;
+    opacity: 0.8;
+    line-height: 1.8;
+    margin: 30px 0;
+}
+
+.completion-message button {
+    margin-top: 20px;
+    padding: 12px 40px;
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--lumon-orange);
+    background: transparent;
+    border: 1px solid var(--lumon-orange);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.completion-message button:hover {
+    background: rgba(100, 180, 220, 0.2);
+    box-shadow: 0 0 20px var(--glow-color);
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+
+@media (max-width: 900px) {
+    #header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+
+    .progress-container {
+        width: 100%;
+    }
+
+    .progress-bar {
+        width: 200px;
+    }
+
+    #bins-container {
+        gap: 15px;
+    }
+
+    .bin {
+        padding: 8px 12px;
+    }
+
+    .bin-progress {
+        width: 40px;
+        height: 60px;
+    }
+
+    .number {
+        font-size: 14px;
+    }
+}
